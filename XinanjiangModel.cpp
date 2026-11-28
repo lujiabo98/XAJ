@@ -7,6 +7,7 @@
 //         [4]翟家瑞.常用水文预报算法和计算程序，郑州：黄河水利出版社，1995
 
 #include "pch.h"
+#include <memory>
 #include <string>
 
 #include "Data.h"
@@ -19,10 +20,10 @@
 
 
 //主函数
-int main(int argc, char* argv[])
+void RunXinanjiangModel(const char* executablePath)
 {
-	std::string Path = argv[0];  //获取可执行文件所在路径
-	Path = Path.substr(0, Path.rfind("\\") + 1);   //获取可执行文件所在目录
+	std::string Path = executablePath;  //获取可执行文件所在路径
+	Path = Path.substr(0, Path.find_last_of("\\/") + 1);   //获取可执行文件所在目录
 
 	Parameter parameter;   //流域参数
 	parameter.ReadFromFile(Path);   //读取参数文件
@@ -34,7 +35,7 @@ int main(int argc, char* argv[])
 	watershed.ReadFromFile(Path);   //读取流域分块信息
 	watershed.calculate(&io);    //计算各单元流域各时段降雨和水面蒸发量
 
-	State * state = new State[watershed.GetnW()];   //每个单元流域的状态
+	auto state = std::make_unique<State[]>(watershed.GetnW());   //每个单元流域的状态
 	for (int nw = 0; nw < watershed.GetnW(); nw++)
 	{
 		state[nw].ReadFromFile(Path);   //读取模型计算时段长，h
@@ -98,8 +99,5 @@ int main(int argc, char* argv[])
 	//输出流域出口断面流量过程到文本Q.txt中
 	io.WriteToFile(Path);
 
-	delete[] state;
-
-	return 0;
 }
 

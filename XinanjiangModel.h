@@ -2,4 +2,4 @@
 #pragma once
 
 //Ö÷º¯ÊıÉùÃ÷
-int main(int argc, char* argv[]);
+void RunXinanjiangModel(const char* executablePath);

@@ -7,13 +7,30 @@
 //添加新安江模型的头文件
 #include "XinanjiangModel.h"
 
-// CModel
+#include <exception>
+#include <new>
 
-STDMETHODIMP_(HRESULT __stdcall) CModel::Run(CHAR* argv[])
+STDMETHODIMP CModel::Run(CHAR* argv[])
 {
-	//运行新安江模型
-	main(0, argv);
+    SetErrorInfo(0, nullptr);
+    if (!argv || !argv[0] || !argv[0][0])
+        return AtlReportError(CLSID_Model, L"Run requires a nonempty executable path.", IID_IModel, E_INVALIDARG);
 
-	//默认返回 函数执行正确
-	return S_OK;
+    try
+    {
+        RunXinanjiangModel(argv[0]);
+        return S_OK;
+    }
+    catch (const std::bad_alloc&)
+    {
+        return AtlReportError(CLSID_Model, L"Insufficient memory to run the model.", IID_IModel, E_OUTOFMEMORY);
+    }
+    catch (const std::exception& error)
+    {
+        return AtlReportError(CLSID_Model, error.what(), IID_IModel, E_FAIL);
+    }
+    catch (...)
+    {
+        return AtlReportError(CLSID_Model, L"Unexpected error running the model.", IID_IModel, E_UNEXPECTED);
+    }
 }

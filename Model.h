@@ -21,6 +21,7 @@ using namespace ATL;
 class ATL_NO_VTABLE CModel :
 	public CComObjectRootEx<CComSingleThreadModel>,
 	public CComCoClass<CModel, &CLSID_Model>,
+	public ISupportErrorInfoImpl<&IID_IModel>,
 	public IDispatchImpl<IModel, &IID_IModel, &LIBID_XAJLib, /*wMajor =*/ 1, /*wMinor =*/ 0>
 {
 public:
@@ -34,6 +35,7 @@ DECLARE_REGISTRY_RESOURCEID(106)
 BEGIN_COM_MAP(CModel)
 	COM_INTERFACE_ENTRY(IModel)
 	COM_INTERFACE_ENTRY(IDispatch)
+	COM_INTERFACE_ENTRY(ISupportErrorInfo)
 END_COM_MAP()
 
 
